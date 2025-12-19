@@ -110,14 +110,20 @@ class Schedule:
                     for task in self.tasks:
                         try:
                             result = await conn.run(task.executable, check=True, timeout=TIMEOUT)
-                        except Exception:
-                            pass
+                        except asyncio.TimeoutError:
+                            logger.error(f'Process "{task.executable}" timed out after {TIMEOUT} seconds')
+                        except asyncssh.ProcessError as exc:
+                            logger.error(f'Process "{task.executable}" exited with status {exc.exit_status}')
+                            if exc.stderr:
+                                logger.error(exc.stderr)
 
                         else:
                             if printable:
                                 print(result.stdout, end="")
-            except Exception:
-                pass
+            except (OSError, asyncssh.ProcessError) as e:
+                logger.error(f'Connection to {server} failed because: {e.strerror}')
+            except Exception as exc:
+                logger.error(f'Unexpected exception happened when connecting to {server} failed because: {str(exc)}')
 
 
 def parse_schedules(file_path: str = "playbook.yaml") -> list[Schedule]:
