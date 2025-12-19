@@ -63,3 +63,22 @@ class Task:
 
     def __repr__(self) -> str:
         return str(self)
+
+class Schedule:
+    """
+    Schedule is represented by a list of consecutive tasks which will be executed on all machines that are members of
+    the cluster after calling perform_all_tasks
+    """
+
+    def __init__(self, name: str) -> None:
+        self.tasks: list[Task] = []
+        self.name: str = name
+
+    def __str__(self) -> str:
+        return str(Domain.get_server_cluster(self.name)) + " : " + str(self.tasks)
+
+    def __repr__(self) -> str:
+        return str(self)
+
+    def add_task(self, name: str, execute: str) -> None:
+        self.tasks.append(Task(name, execute))
