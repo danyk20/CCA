@@ -1,0 +1,18 @@
+---
+- hosts: dbservers
+  tasks:
+
+  - name: Server uptime
+    bash: uptime
+  - name: Server disk usage
+    bash: du -h
+
+- hosts: webservers
+  tasks:
+
+  - name: Start of the measurement
+    bash: date
+  - name: Rest for 5 seconds
+    bash: sleep 5
+  - name: End of the measurement
+    bash: date
