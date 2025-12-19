@@ -1,16 +1,16 @@
-import asyncio
+import asyncio, asyncssh
 import logging
 import os
-from collections import defaultdict
-
-import asyncssh
 import yaml
+
+from collections import defaultdict
 from dotenv import load_dotenv
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
-TIMEOUT = 300 # in seconds per task
+TIMEOUT = 300  # in seconds per task
+
 
 class Domain:
     """
@@ -60,6 +60,7 @@ class Domain:
         """
         return cls.get_hosts()[name] if name in cls.get_hosts() else []
 
+
 class Task:
     """
     Simple representation of an executable task that can be run in bash and has some name description
@@ -74,6 +75,7 @@ class Task:
 
     def __repr__(self) -> str:
         return str(self)
+
 
 class Schedule:
     """
@@ -154,6 +156,7 @@ def parse_schedules(file_path: str = "playbook.yaml") -> list[Schedule]:
 
     return parsed_schedules
 
+
 async def main() -> None:
     """
     Loads environment variables and then pars all input files before all task are executed asynchronously
@@ -164,5 +167,6 @@ async def main() -> None:
     schedules: list[Schedule] = parse_schedules()
     await asyncio.gather(*(schedule.perform_all_tasks() for schedule in schedules))
 
+
 if __name__ == "__main__":
-        asyncio.run(main())
+    asyncio.run(main())
