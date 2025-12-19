@@ -1,6 +1,9 @@
 import os
 from collections import defaultdict
 
+import yaml
+
+
 class Domain:
     """
     Singleton with domain of all servers and their cluster
@@ -82,3 +85,31 @@ class Schedule:
 
     def add_task(self, name: str, execute: str) -> None:
         self.tasks.append(Task(name, execute))
+
+
+def parse_schedules(file_path: str = "playbook.yaml") -> list[Schedule]:
+    """
+    Parse the playbook as YAML file and return a list of Schedules
+
+    :param file_path: path to playbook file
+    :return: list of Schedules
+    """
+    parsed_schedules: list[Schedule] = []
+    if os.getenv("PLAYBOOK_PATH"):
+        file_path = os.getenv("PLAYBOOK_PATH")
+
+    playbook = None
+    with open(file_path) as playbook_stream:
+        try:
+            playbook = yaml.safe_load(playbook_stream)
+        except yaml.YAMLError:
+            exit(1)
+
+    for instructions in playbook:
+        current_schedule = Schedule(instructions["hosts"])
+        tasks: list[dict[str, str]] = instructions["tasks"]
+        for task in tasks:
+            current_schedule.add_task(task["name"], task["bash"])
+        parsed_schedules.append(current_schedule)
+
+    return parsed_schedules
