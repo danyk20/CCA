@@ -1,11 +1,16 @@
+import asyncio
 import logging
 import os
 from collections import defaultdict
 
+import asyncssh
 import yaml
+from dotenv import load_dotenv
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
+
+TIMEOUT = 300 # in seconds per task
 
 class Domain:
     """
@@ -89,6 +94,31 @@ class Schedule:
     def add_task(self, name: str, execute: str) -> None:
         self.tasks.append(Task(name, execute))
 
+    async def perform_all_tasks(self, printable: bool = True) -> None:
+        """
+        Executing synchronous tasks on all servers asynchronously -> Second task will start only after the first one has
+        finished on given server but all servers execute their tasks in parallel (Independence from each other)
+
+        :param printable: weather should be stdout printed or not
+        :return: None
+        """
+        servers: list[str] = Domain.get_server_cluster(self.name)
+        for server in servers:
+            try:
+                async with asyncssh.connect(server, username=os.getenv("CCA_USERNAME"),
+                                            client_keys=[os.getenv("CCA_RSA_KEY_PATH")]) as conn:
+                    for task in self.tasks:
+                        try:
+                            result = await conn.run(task.executable, check=True, timeout=TIMEOUT)
+                        except Exception:
+                            pass
+
+                        else:
+                            if printable:
+                                print(result.stdout, end="")
+            except Exception:
+                pass
+
 
 def parse_schedules(file_path: str = "playbook.yaml") -> list[Schedule]:
     """
@@ -117,3 +147,16 @@ def parse_schedules(file_path: str = "playbook.yaml") -> list[Schedule]:
         parsed_schedules.append(current_schedule)
 
     return parsed_schedules
+
+async def main() -> None:
+    """
+    Loads environment variables and then pars all input files before all task are executed asynchronously
+
+    :return: None
+    """
+    load_dotenv()
+    schedules: list[Schedule] = parse_schedules()
+    await asyncio.gather(*(schedule.perform_all_tasks() for schedule in schedules))
+
+if __name__ == "__main__":
+        asyncio.run(main())
