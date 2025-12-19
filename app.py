@@ -48,3 +48,18 @@ class Domain:
         :return: list of servers
         """
         return cls.get_hosts()[name] if name in cls.get_hosts() else []
+
+class Task:
+    """
+    Simple representation of an executable task that can be run in bash and has some name description
+    """
+
+    def __init__(self, name: str, execute: str) -> None:
+        self.name: str = name
+        self.executable: str = execute
+
+    def __str__(self) -> str:
+        return self.executable + " # " + self.name
+
+    def __repr__(self) -> str:
+        return str(self)
