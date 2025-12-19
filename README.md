@@ -4,7 +4,7 @@ This simple python app allows you to create tasks list which will be executing o
 Each task from the task list will be executed only after the previous tasked finished on given machine. However,
 execution of tasks between machines of the same cluster is independent therefore tasks run in parallel to achieve higher
 performance. To connect to those servers this app relays on ssh connection therefore it's importnat to have propely set
-private and public keys between this host where app runs and all the servers.
+useranme, private and public keys between this host where app runs and all the servers.
 
 ## Definitions:
 
@@ -58,13 +58,18 @@ two.example.com
 three.example.com
 ```
 
-### rsa_key
+### rsa_key.pub
 
 - must be added to all servers `~/.ssh/authorized_keys` before the first use
 
-### rsa_key.pub
+### rsa_key
 
 - must be in the root directory of the project or the path must be updated in `.env` file
+
+
+### .env
+
+- update your username for ssh connection before first use
 
 ## Run application
 
