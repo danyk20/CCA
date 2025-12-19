@@ -1,8 +1,11 @@
+import logging
 import os
 from collections import defaultdict
 
 import yaml
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+logger = logging.getLogger(__name__)
 
 class Domain:
     """
@@ -102,7 +105,8 @@ def parse_schedules(file_path: str = "playbook.yaml") -> list[Schedule]:
     with open(file_path) as playbook_stream:
         try:
             playbook = yaml.safe_load(playbook_stream)
-        except yaml.YAMLError:
+        except yaml.YAMLError as exc:
+            logger.error(f'Unable to parse playbook file {file_path} because: {str(exc)}')
             exit(1)
 
     for instructions in playbook:
