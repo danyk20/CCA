@@ -1,23 +1,50 @@
 import os
 from collections import defaultdict
 
-
-def parse_hosts(file_path: str = "/etc/playbook/hosts") -> dict[str, list[str]]:
+class Domain:
     """
-    Parsing hosts from file
-
-    :param file_path: path to hosts file (default: /etc/playbook/hosts)
-    :return: parsed hosts in dictionary
+    Singleton with domain of all servers and their cluster
     """
-    hosts: dict[str, list[str]] = defaultdict(list)
-    if os.getenv("HOSTS_PATH"):
-        file_path = os.getenv("HOSTS_PATH")
-    cluster_name: str = ""
-    with open(file_path) as hosts_stream:
-        for line in hosts_stream:
-            value = line.strip()
-            if value.startswith("[") and value.endswith("]"):
-                cluster_name = value[1:-1]
-            elif value:
-                hosts[cluster_name].append(value)
-    return hosts
+    _hosts: dict[str, list[str]] = None
+
+    @staticmethod
+    def parse_hosts(file_path: str = "/etc/playbook/hosts") -> dict[str, list[str]]:
+        """
+        Parsing hosts from file
+
+        :param file_path: path to hosts file (default: /etc/playbook/hosts)
+        :return: parsed hosts in dictionary
+        """
+        hosts: dict[str, list[str]] = defaultdict(list)
+        if os.getenv("HOSTS_PATH"):
+            file_path = os.getenv("HOSTS_PATH")
+        cluster_name: str = ""
+        with open(file_path) as hosts_stream:
+            for line in hosts_stream:
+                value = line.strip()
+                if value.startswith("[") and value.endswith("]"):
+                    cluster_name = value[1:-1]
+                elif value:
+                    hosts[cluster_name].append(value)
+        return hosts
+
+    @classmethod
+    def get_hosts(cls) -> dict[str, list[str]]:
+        """
+        Singleton init and then return the same value during the whole lifetime
+
+        :return: parsed hosts in dictionary
+        """
+        if cls._hosts is None:
+            cls._hosts = cls.parse_hosts()
+        return cls._hosts
+
+    @classmethod
+    def get_server_cluster(cls, name: str) -> list[str]:
+        """
+        Get all serves in a cluster by name
+
+        :param name: cluster name
+        :return: list of servers
+        """
+        return cls.get_hosts()[name] if name in cls.get_hosts() else []

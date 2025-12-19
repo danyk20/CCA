@@ -1,11 +1,11 @@
 import unittest
 
-from app import parse_hosts
+from app import Domain
 
 class TestApp(unittest.TestCase):
 
     def test_parse_hosts(self):
-        all_hosts = parse_hosts('hosts')
+        all_hosts = Domain.parse_hosts('hosts')
         self.assertEqual(len(all_hosts), 2)
         self.assertTrue("dbservers" in all_hosts)
         self.assertEqual(len(all_hosts["dbservers"]), 3)
